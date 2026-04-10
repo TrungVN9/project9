@@ -1,0 +1,118 @@
+// Manage foods
+class Food {
+
+    field int col;
+    field int row;
+    field int seed;
+
+    constructor Food new(int startSeed) {
+        let seed = startSeed;
+        let col = 5;
+        let row = 5;
+        return this;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method int getCol() {
+        return col;
+    }
+
+    method int getRow() {
+        return row;
+    }
+
+    method int nextRand() {
+        let seed = seed + 1;
+        let seed = seed * 31;
+        let seed = seed + 7;
+        if (seed < 0) {
+            let seed = -seed;
+        }
+        if (seed > 32000) {
+            let seed = seed - 32000;
+        }
+        if (seed = 0) {
+            let seed = 1;
+        }
+        return seed;
+    }
+
+    /**
+     * Respawns food at a random unoccupied cell.
+     * bx, by: arrays of snake body X and Y coords.
+     * blen: number of snake segments.
+     */
+    method void respawn(Array bx, Array by, int blen) {
+        var int nc;
+        var int nr;
+        var int occupied;
+        var int i;
+        var int attempts;
+        var int r1;
+        var int r2;
+
+        let attempts = 0;
+        let occupied = 1;
+
+        while ((occupied = 1) & (attempts < 200)) {
+            let r1 = nextRand();
+            let r2 = nextRand();
+            let nc = r1 - ((r1 / 32) * 32);
+            let nr = r2 - ((r2 / 16) * 16);
+
+            if (nc < 0) {
+                let nc = 0;
+            }
+            if (nc > 31) {
+                let nc = 31;
+            }
+            if (nr < 0) {
+                let nr = 0;
+            }
+            if (nr > 15) {
+                let nr = 15;
+            }
+
+            let occupied = 0;
+            let i = 0;
+            while (i < blen) {
+                if ((bx[i] = nc) & (by[i] = nr)) {
+                    let occupied = 1;
+                }
+                let i = i + 1;
+            }
+
+            let attempts = attempts + 1;
+        }
+
+        let col = nc;
+        let row = nr;
+        return;
+    }
+
+    method void draw() {
+        var int px;
+        var int py;
+        let px = col * 16;
+        let py = row * 16;
+        do Screen.setColor(true);
+        do Screen.drawRectangle(px, py, px + 15, py + 15);
+        do Screen.setColor(false);
+        do Screen.drawRectangle(px + 4, py + 4, px + 11, py + 11);
+        return;
+    }
+
+    method void erase() {
+        var int px;
+        var int py;
+        let px = col * 16;
+        let py = row * 16;
+        do Screen.setColor(false);
+        do Screen.drawRectangle(px, py, px + 15, py + 15);
+        return;
+    }
+}
